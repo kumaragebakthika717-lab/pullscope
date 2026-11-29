@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -13,36 +12,36 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { MatchAnalysis } from "@/lib/analysis/types";
+import type { SpeedAnalysis } from "@/lib/analysis/types";
 
-export function MatchDetailsDialog({
+export function ReactionDetailsDialog({
   open,
   analysis,
   onOpenChange,
   onSave,
 }: {
   open: boolean;
-  analysis: MatchAnalysis | null;
+  analysis: SpeedAnalysis | null;
   onOpenChange: (open: boolean) => void;
-  onSave: (next: MatchAnalysis) => void;
+  onSave: (next: SpeedAnalysis) => void;
 }) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState("");
-  const [opponent, setOpponent] = useState("");
   const [eventName, setEventName] = useState("");
+  const [leftName, setLeftName] = useState("");
+  const [rightName, setRightName] = useState("");
   const [fpsInput, setFpsInput] = useState("30");
   const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!open || !analysis) return;
     setTitle(analysis.title);
     setDate(analysis.date);
-    setOpponent(analysis.opponent);
     setEventName(analysis.event_name);
+    setLeftName(analysis.left_puller);
+    setRightName(analysis.right_puller);
     setFpsInput(String(analysis.fps));
     setError(null);
-    setBusy(false);
   }, [open, analysis]);
 
   function submit() {
@@ -56,57 +55,58 @@ export function MatchDetailsDialog({
       setError("FPS must be between 1 and 480.");
       return;
     }
-    setBusy(true);
-    const frameScale = fps;
     onSave({
       ...analysis,
       title: title.trim(),
       date,
-      opponent: opponent.trim(),
       event_name: eventName.trim(),
+      left_puller: leftName.trim(),
+      right_puller: rightName.trim(),
       fps,
       fps_source: fps === analysis.fps ? analysis.fps_source : "manual",
-      events: analysis.events.map((event) => ({ ...event, frame: Math.max(0, Math.floor(event.t * frameScale + 1e-6)) })),
       updated_at: new Date().toISOString(),
     });
-    setBusy(false);
     onOpenChange(false);
   }
 
   return (
-    <Dialog open={open} onOpenChange={(next) => (!busy ? onOpenChange(next) : undefined)}>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="font-display text-xl uppercase tracking-wide">Match details</DialogTitle>
+          <DialogTitle className="font-display text-xl uppercase tracking-wide">Analysis details</DialogTitle>
           <DialogDescription>
-            Changing the frame rate re-maps every saved tag to the new frame grid. Times are unchanged.
+            Rename the match or pullers, or fix the frame rate. Saved times are unchanged.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
-            <Label htmlFor="details-title">Title</Label>
-            <Input id="details-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+            <Label htmlFor="reaction-details-title">Title</Label>
+            <Input id="reaction-details-title" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="details-date">Date</Label>
-            <Input id="details-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <Label htmlFor="reaction-details-date">Date</Label>
+            <Input id="reaction-details-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="details-fps">Frame rate</Label>
+            <Label htmlFor="reaction-details-fps">Frame rate</Label>
             <Input
-              id="details-fps"
+              id="reaction-details-fps"
               inputMode="decimal"
               value={fpsInput}
               onChange={(e) => setFpsInput(e.target.value)}
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="details-opponent">Opponent</Label>
-            <Input id="details-opponent" value={opponent} maxLength={80} onChange={(e) => setOpponent(e.target.value)} />
+            <Label htmlFor="reaction-details-left">Left puller</Label>
+            <Input id="reaction-details-left" value={leftName} maxLength={80} onChange={(e) => setLeftName(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="details-event">Event</Label>
-            <Input id="details-event" value={eventName} maxLength={120} onChange={(e) => setEventName(e.target.value)} />
+            <Label htmlFor="reaction-details-right">Right puller</Label>
+            <Input id="reaction-details-right" value={rightName} maxLength={80} onChange={(e) => setRightName(e.target.value)} />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="reaction-details-event">Event</Label>
+            <Input id="reaction-details-event" value={eventName} maxLength={120} onChange={(e) => setEventName(e.target.value)} />
           </div>
         </div>
         {error && (
@@ -115,11 +115,10 @@ export function MatchDetailsDialog({
           </p>
         )}
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
-          <Button onClick={submit} disabled={busy} className="font-semibold">
-            {busy && <Loader2 className="animate-spin" />}
+          <Button onClick={submit} className="font-semibold">
             Save details
           </Button>
         </DialogFooter>

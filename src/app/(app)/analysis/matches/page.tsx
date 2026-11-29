@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
-import { MatchesWorkspace } from "@/components/analysis/matches/matches-workspace";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = { title: "Match tagging" };
-
-export default function MatchAnalysisPage() {
-  return <MatchesWorkspace />;
+export default function MatchTaggingRedirect() {
+  redirect("/analysis/speed-analysis");
 }

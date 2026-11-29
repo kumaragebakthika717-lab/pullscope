@@ -9,12 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { DEFAULT_FPS, MAX_UPLOAD_BYTES } from "@/lib/constants";
 import { detectVideoFps, readVideoDuration, readVideoUrlDuration } from "@/lib/analysis/video";
-import { deleteVideo, putVideo, saveMatchAnalysis } from "@/lib/analysis/store";
+import { deleteVideo, putVideo, saveSpeedAnalysis } from "@/lib/analysis/store";
 import { todayISO } from "@/lib/analysis/format";
 import { parseYoutubeId } from "@/lib/youtube";
 import type { VideoSource } from "@/components/workspace/video-player";
 import { cn } from "@/lib/utils";
-import type { FpsSource, MatchAnalysis } from "@/lib/analysis/types";
+import type { FpsSource, SpeedAnalysis } from "@/lib/analysis/types";
 
 type SourceMode = "file" | "link";
 type LinkInfo = { kind: "youtube"; videoId: string } | { kind: "url"; url: string; duration: number };
@@ -23,17 +23,18 @@ function clock(seconds: number): string {
   return `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, "0")}`;
 }
 
-export function MatchSetup({
+export function ReactionSetup({
   onCreated,
   onCancel,
 }: {
-  onCreated: (analysis: MatchAnalysis, source: VideoSource) => void;
+  onCreated: (analysis: SpeedAnalysis, source: VideoSource) => void;
   onCancel: () => void;
 }) {
   const [title, setTitle] = useState("");
   const [date, setDate] = useState(todayISO());
-  const [opponent, setOpponent] = useState("");
   const [eventName, setEventName] = useState("");
+  const [leftName, setLeftName] = useState("");
+  const [rightName, setRightName] = useState("");
   const [mode, setMode] = useState<SourceMode>("file");
   const [file, setFile] = useState<File | null>(null);
   const [link, setLink] = useState("");
@@ -145,14 +146,14 @@ export function MatchSetup({
         setLinkError("Paste a full video URL starting with https://.");
         return;
       }
-      const duration = await readVideoUrlDuration(trimmed);
+      const linkDuration = await readVideoUrlDuration(trimmed);
       if (cancelled) return;
-      if (duration === null) {
+      if (linkDuration === null) {
         setLinkState("error");
         setLinkError("This browser could not play that link. Use a YouTube link or a direct MP4/WebM URL.");
         return;
       }
-      setLinkInfo({ kind: "url", url: trimmed, duration });
+      setLinkInfo({ kind: "url", url: trimmed, duration: linkDuration });
       setLinkState("ok");
     }, 500);
     return () => {
@@ -196,7 +197,7 @@ export function MatchSetup({
         await putVideo(id, file);
         stored = true;
       } catch (e) {
-        toast.warning(`Couldn't keep the video in this browser (${(e as Error).message}). Tags will still be saved — reattach the file next time.`);
+        toast.warning(`Couldn't keep the video in this browser (${(e as Error).message}). Rounds will still be saved — reattach the file next time.`);
       }
     }
     const chosenLink = linkInfo as LinkInfo | null;
@@ -210,25 +211,25 @@ export function MatchSetup({
       : chosenLink!.kind === "youtube"
         ? `YouTube · ${chosenLink!.videoId}`
         : new URL(chosenLink!.url).hostname;
-    const record: MatchAnalysis = {
+    const record: SpeedAnalysis = {
       id,
       title: title.trim() || videoName,
       date,
-      opponent: opponent.trim(),
       event_name: eventName.trim(),
+      left_puller: leftName.trim(),
+      right_puller: rightName.trim(),
       fps: effectiveFps,
       fps_source: effectiveSource,
       duration_sec: useFile ? duration : chosenLink!.kind === "url" ? chosenLink!.duration : null,
       video_name: videoName,
       video_url: useFile ? null : link.trim(),
       video_stored: stored,
-      events: [],
-      notes: "",
+      rounds: [],
       created_at: timestamp,
       updated_at: timestamp,
     };
     try {
-      await saveMatchAnalysis(record);
+      await saveSpeedAnalysis(record);
     } catch (e) {
       if (stored) await deleteVideo(id).catch(() => undefined);
       setBusy(false);
@@ -243,17 +244,17 @@ export function MatchSetup({
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-display text-lg uppercase tracking-wide">New match analysis</CardTitle>
+        <CardTitle className="font-display text-lg uppercase tracking-wide">New speed analysis</CardTitle>
         <CardDescription>
-          Upload a file or paste a YouTube/direct video link. Tag exchanges as you watch — tags are saved locally.
+          Load the match, mark the referee&apos;s go each round and stamp each puller&apos;s first move. Everything stays on this device.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="match-title">Title</Label>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="reaction-title">Title</Label>
             <Input
-              id="match-title"
+              id="reaction-title"
               value={title}
               maxLength={120}
               placeholder="e.g. Club final vs Sam"
@@ -261,27 +262,37 @@ export function MatchSetup({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="match-date">Date</Label>
-            <Input id="match-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+            <Label htmlFor="reaction-date">Date</Label>
+            <Input id="reaction-date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="match-opponent">Opponent</Label>
+            <Label htmlFor="reaction-event">Event</Label>
             <Input
-              id="match-opponent"
-              value={opponent}
-              maxLength={80}
-              placeholder="Optional"
-              onChange={(e) => setOpponent(e.target.value)}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="match-event">Event</Label>
-            <Input
-              id="match-event"
+              id="reaction-event"
               value={eventName}
               maxLength={120}
               placeholder="Optional"
               onChange={(e) => setEventName(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="reaction-left">Left puller</Label>
+            <Input
+              id="reaction-left"
+              value={leftName}
+              maxLength={80}
+              placeholder="On the left of the frame"
+              onChange={(e) => setLeftName(e.target.value)}
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="reaction-right">Right puller</Label>
+            <Input
+              id="reaction-right"
+              value={rightName}
+              maxLength={80}
+              placeholder="On the right of the frame"
+              onChange={(e) => setRightName(e.target.value)}
             />
           </div>
         </div>
@@ -309,7 +320,7 @@ export function MatchSetup({
           {mode === "file" ? (
             <div className="space-y-1.5">
               <Input
-                id="match-file"
+                id="reaction-file"
                 type="file"
                 accept="video/mp4,video/webm,video/quicktime,video/x-matroska,video/*"
                 onChange={(e) => void chooseFile(e.target.files?.[0] ?? null)}
@@ -330,7 +341,7 @@ export function MatchSetup({
           ) : (
             <div className="space-y-1.5">
               <Input
-                id="match-link"
+                id="reaction-link"
                 type="url"
                 inputMode="url"
                 value={link}
@@ -340,7 +351,7 @@ export function MatchSetup({
               <div className="flex items-start gap-1.5 text-xs text-muted-foreground">
                 {linkState === "checking" ? (
                   <>
-                    <Loader2 className="mt-0.5 size-3 animate-spin shrink-0" /> Checking the link…
+                    <Loader2 className="mt-0.5 size-3 shrink-0 animate-spin" /> Checking the link…
                   </>
                 ) : linkState === "error" ? (
                   <span className="text-bad">{linkError}</span>
@@ -355,9 +366,7 @@ export function MatchSetup({
                 ) : linkInfo?.kind === "url" ? (
                   <>
                     <Link2 className="mt-0.5 size-3 shrink-0" />
-                    <span>
-                      Direct video · {clock(linkInfo.duration)} — streams from the source, nothing is downloaded.
-                    </span>
+                    <span>Direct video · {clock(linkInfo.duration)} — streams from the source, nothing is downloaded.</span>
                   </>
                 ) : (
                   "Paste a YouTube link or a direct MP4/WebM link."
@@ -369,10 +378,10 @@ export function MatchSetup({
 
         <div className="grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
           <div className="space-y-1.5">
-            <Label htmlFor="match-fps">Frame rate</Label>
+            <Label htmlFor="reaction-fps">Frame rate</Label>
             <div className="flex items-center gap-2">
               <Input
-                id="match-fps"
+                id="reaction-fps"
                 inputMode="decimal"
                 value={fpsInput}
                 onChange={(e) => setFpsInput(e.target.value)}
@@ -408,10 +417,10 @@ export function MatchSetup({
               onChange={(e) => setKeepVideo(e.target.checked)}
             />
             <span>
-              Keep a copy of the video in this browser so saved matches reopen without the file.
+              Keep a copy of the video in this browser so saved analyses reopen without the file.
               <span className="block text-xs text-muted-foreground">
                 {file && file.size > MAX_UPLOAD_BYTES
-                  ? "Over 500 MB — too large to keep locally. Tags still save; reattach the file to review."
+                  ? "Over 500 MB — too large to keep locally. Rounds still save; reattach the file to review."
                   : "Stored in IndexedDB on this device only. Large files use disk space."}
               </span>
             </span>
@@ -421,8 +430,8 @@ export function MatchSetup({
         <p className="flex items-start gap-2 rounded-md bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
           <Info className="mt-0.5 size-3.5 shrink-0" />
           {mode === "file"
-            ? "No upload happens. Files stay on this device; the tag data is structured for a later optional pose-tracking pass."
-            : "Links stream straight from the source. Tags stay in this browser and are structured for a later optional pose-tracking pass."}
+            ? "No upload happens. Files stay on this device; reaction times are calculated locally from your stamps."
+            : "Links stream straight from the source. Reaction times are calculated locally from your stamps."}
         </p>
 
         {error && (
@@ -434,15 +443,11 @@ export function MatchSetup({
         <div className="flex flex-wrap gap-2">
           <Button
             onClick={start}
-            disabled={
-              busy ||
-              probing ||
-              (mode === "file" ? !file || duration === null : !linkInfo)
-            }
+            disabled={busy || probing || (mode === "file" ? !file || duration === null : !linkInfo)}
             className="font-semibold"
           >
             {busy ? <Loader2 className="animate-spin" /> : mode === "file" ? <Upload /> : <Link2 />}
-            {busy ? "Preparing…" : "Start tagging"}
+            {busy ? "Preparing…" : "Start timing"}
           </Button>
           <Button variant="outline" onClick={onCancel} disabled={busy}>
             Cancel

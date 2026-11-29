@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, Calculator, Clapperboard } from "lucide-react";
+import { Activity, Calculator, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/analysis/speed", label: "Speed & endurance", icon: Activity },
-  { href: "/analysis/matches", label: "Match tagging", icon: Clapperboard },
+  { href: "/analysis/speed-analysis", label: "Speed analysis", icon: Timer },
   { href: "/analysis/engine", label: "Technicality engine", icon: Calculator },
 ];
 

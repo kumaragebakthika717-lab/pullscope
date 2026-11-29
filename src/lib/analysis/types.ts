@@ -19,49 +19,27 @@ export type SpeedSession = {
   updated_at: string;
 };
 
-/**
- * Manual tags today. `source`, `confidence` and `data` exist so pose tracking (MediaPipe)
- * can write events later without a schema change: pose adds events with source "pose",
- * a confidence and keypoints in `data`, keyed to the same frame/timebase.
- */
-export type TagSource = "manual" | "pose" | "sensor";
-
-export type MatchEventKind =
-  | "round_start"
-  | "exchange_start"
-  | "first_strike"
-  | "takedown_attempt"
-  | "positional_change";
-
-export type EventSide = "athlete" | "opponent";
-
-export type MatchEvent = {
-  id: string;
-  kind: MatchEventKind;
-  /** Seconds from the start of the video. */
-  t: number;
-  /** Frame index at the analysis fps, so future pose data can align exactly. */
-  frame: number;
-  round: number;
-  side: EventSide | null;
-  /** id of the exchange_start event this tag belongs to (set for sub-events). */
-  exchange_id: string | null;
-  note: string | null;
-  source: TagSource;
-  confidence: number | null;
-  /** Reserved payload for pose keypoints / bounding boxes. */
-  data: Record<string, unknown> | null;
-  created_at: string;
-};
-
 export type FpsSource = "detected" | "manual" | "default";
 
-export type MatchAnalysis = {
+/**
+ * One round of a match, timed from the referee's start signal.
+ * `left_t` / `right_t` are video times of each puller's first move after the signal.
+ */
+export type ReactionRound = {
+  id: string;
+  /** Video time of the referee's start signal ("go"). */
+  start_t: number;
+  left_t: number | null;
+  right_t: number | null;
+};
+
+export type SpeedAnalysis = {
   id: string;
   title: string;
   date: string;
-  opponent: string;
   event_name: string;
+  left_puller: string;
+  right_puller: string;
   fps: number;
   fps_source: FpsSource;
   duration_sec: number | null;
@@ -70,8 +48,7 @@ export type MatchAnalysis = {
   video_url?: string | null;
   /** True when the video file itself is kept in IndexedDB on this device. */
   video_stored: boolean;
-  events: MatchEvent[];
-  notes: string;
+  rounds: ReactionRound[];
   created_at: string;
   updated_at: string;
 };

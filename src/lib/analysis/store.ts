@@ -1,11 +1,11 @@
 "use client";
 
-import type { MatchAnalysis, SpeedSession } from "./types";
+import type { SpeedAnalysis, SpeedSession } from "./types";
 
 const DB_NAME = "pullscope-analysis";
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const SPEED = "speed_sessions";
-const MATCHES = "match_analyses";
+const SPEED_ANALYSES = "speed_analyses";
 const VIDEOS = "videos";
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -20,7 +20,7 @@ function openDb(): Promise<IDBDatabase> {
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(SPEED)) db.createObjectStore(SPEED, { keyPath: "id" });
-      if (!db.objectStoreNames.contains(MATCHES)) db.createObjectStore(MATCHES, { keyPath: "id" });
+      if (!db.objectStoreNames.contains(SPEED_ANALYSES)) db.createObjectStore(SPEED_ANALYSES, { keyPath: "id" });
       if (!db.objectStoreNames.contains(VIDEOS)) db.createObjectStore(VIDEOS);
     };
     request.onsuccess = () => resolve(request.result);
@@ -53,22 +53,26 @@ export async function deleteSpeedSession(id: string): Promise<void> {
   await run(SPEED, "readwrite", (store) => store.delete(id));
 }
 
-export async function listMatchAnalyses(): Promise<MatchAnalysis[]> {
-  const rows = await run<MatchAnalysis[]>(MATCHES, "readonly", (store) => store.getAll() as IDBRequest<MatchAnalysis[]>);
+export async function listSpeedAnalyses(): Promise<SpeedAnalysis[]> {
+  const rows = await run<SpeedAnalysis[]>(SPEED_ANALYSES, "readonly", (store) => store.getAll() as IDBRequest<SpeedAnalysis[]>);
   return rows.sort((a, b) => b.date.localeCompare(a.date) || b.updated_at.localeCompare(a.updated_at));
 }
 
-export async function getMatchAnalysis(id: string): Promise<MatchAnalysis | null> {
-  const row = await run<MatchAnalysis | undefined>(MATCHES, "readonly", (store) => store.get(id) as IDBRequest<MatchAnalysis | undefined>);
+export async function getSpeedAnalysis(id: string): Promise<SpeedAnalysis | null> {
+  const row = await run<SpeedAnalysis | undefined>(
+    SPEED_ANALYSES,
+    "readonly",
+    (store) => store.get(id) as IDBRequest<SpeedAnalysis | undefined>,
+  );
   return row ?? null;
 }
 
-export async function saveMatchAnalysis(analysis: MatchAnalysis): Promise<void> {
-  await run(MATCHES, "readwrite", (store) => store.put(analysis));
+export async function saveSpeedAnalysis(analysis: SpeedAnalysis): Promise<void> {
+  await run(SPEED_ANALYSES, "readwrite", (store) => store.put(analysis));
 }
 
-export async function deleteMatchAnalysis(id: string): Promise<void> {
-  await run(MATCHES, "readwrite", (store) => store.delete(id));
+export async function deleteSpeedAnalysis(id: string): Promise<void> {
+  await run(SPEED_ANALYSES, "readwrite", (store) => store.delete(id));
   await deleteVideo(id).catch(() => undefined);
 }
 
@@ -83,12 +87,4 @@ export async function getVideo(id: string): Promise<Blob | null> {
 
 export async function deleteVideo(id: string): Promise<void> {
   await run(VIDEOS, "readwrite", (store) => store.delete(id));
-}
-
-export async function clearAnalysisData(): Promise<void> {
-  await Promise.all([
-    run(SPEED, "readwrite", (store) => store.clear()),
-    run(MATCHES, "readwrite", (store) => store.clear()),
-    run(VIDEOS, "readwrite", (store) => store.clear()),
-  ]);
 }
