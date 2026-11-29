@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
   title: { default: "PullScope — Arm-wrestling match analysis", template: "%s · PullScope" },
   description:
-    "Score arm-wrestling matches on a technique rubric with frame-accurate, timestamped evidence. Export shareable report cards.",
+    "Arm-wrestling analysis in one place: timestamped technique scoring, reaction-time speed analysis, a research-seeded endurance rubric with on-device motion metrics, a Technicality Index engine and a Strength Vault.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
