@@ -24,6 +24,7 @@ import {
 } from "@/lib/analysis/technicality";
 import { parseTechnicalityInput } from "@/lib/analysis/technicality-input";
 import { EXAMPLE_TECHNICALITY_INPUT } from "@/lib/analysis/technicality-example";
+import { CardImageImport } from "@/components/analysis/card-image-import";
 import { cn } from "@/lib/utils";
 
 const PLACEHOLDER = `Paste a JSON array, or tab/comma-separated rows.
@@ -415,6 +416,15 @@ export function TechnicalityWorkspace() {
     writeStoredDraft(EXAMPLE_TECHNICALITY_INPUT, "Current rankings — 5 cards");
   }
 
+  function applyCardRows(rows: InputRow[], mode: "merge" | "replace") {
+    const next = mode === "merge" && parsed.rows.length > 0 ? serializeRows(mergeRows(parsed.rows, rows)) : serializeRows(rows);
+    const label = mode === "merge" ? "Match card merged into rankings" : "Match card applied";
+    setInput(next);
+    setFileName(label);
+    setFileError(null);
+    writeStoredDraft(next, label);
+  }
+
   function clearInput() {
     setInput("");
     setFileName(null);
@@ -445,14 +455,17 @@ export function TechnicalityWorkspace() {
           <Badge variant="outline">Live calculation</Badge>
         </div>
         <p className="mt-1 max-w-3xl text-sm text-muted-foreground">
-          Paste or upload card verdicts. The engine applies every attribute in the blueprint, computes the Technicality Index,
-          assigns a tier, and explains the placement. Deterministic — no model inference, no network calls.
+          Paste or upload card verdicts, or import a Match Report Card image. The engine applies every attribute in the
+          blueprint, computes the Technicality Index, assigns a tier, and explains the placement. Scoring is deterministic —
+          no model inference. The optional image import runs OCR on this device; its first run fetches the OCR engine once.
         </p>
         <p className="mt-2 max-w-3xl text-xs text-muted-foreground">
           Preloaded with the <span className="text-foreground">current rankings</span>: 9 pullers from 5 cards (EVW26, EVW24,
           KOTT9, EVW23, EVW7). Clear the box to run your own data.
         </p>
       </div>
+
+      <CardImageImport onApply={applyCardRows} existingPullers={[...new Set(parsed.rows.map((row) => row.puller))]} />
 
       <Card>
         <CardHeader>
@@ -583,7 +596,7 @@ Oleg,EVW26,G,R`}
       {!result && parsed.errors.length === 0 && (
         <Card>
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
-            Paste data, load the current rankings, or upload a file to calculate the tier list.
+            Paste data, import a card image, load the current rankings, or upload a file to calculate the tier list.
           </CardContent>
         </Card>
       )}
@@ -743,6 +756,7 @@ Oleg,EVW26,G,R`}
             <li>Opponent-strength adjustment, recency weighting and multi-analyst agreement are v2 items in the source and are not applied.</li>
             <li>The preloaded current rankings are the five-card dataset (EVW26, EVW24, KOTT9, EVW23, EVW7) transcribed 2026-11-18. They behave exactly like pasted data and are not live results.</li>
             <li>Drafts are autosaved to this browser only (localStorage) and never leave the device. Clear removes the saved draft; use Save snapshot for a file you can keep or move to another device.</li>
+            <li>Card image import crops the card, finds the GOOD/BAD/neutral chips by colour and reads the row labels with Tesseract OCR in this browser. The image is never uploaded; only the OCR engine and English model are downloaded once from a public CDN and cached.</li>
           </ul>
         </CardContent>
       </Card>
