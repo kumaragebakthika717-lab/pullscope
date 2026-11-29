@@ -1,5 +1,3 @@
-import type { EffortBasis } from "./metrics";
-
 /** Accepts "83.4", "1:23.4" or "1:02:03.5" (also comma decimals). Returns seconds or null. */
 export function parseTimeInput(raw: string): number | null {
   const value = raw.trim().replace(",", ".");
@@ -28,16 +26,6 @@ export function formatSeconds(sec: number, decimals = 2): string {
   const s = whole % 60;
   const base = `${m}:${s.toString().padStart(2, "0")}`;
   return frac ? `${base}.${frac}` : base;
-}
-
-export function formatEffort(value: number | null, basis: EffortBasis): string {
-  if (value === null || !Number.isFinite(value)) return "—";
-  return basis === "distance" ? `${formatSeconds(value)} /100m` : `${formatSeconds(value)} /interval`;
-}
-
-export function formatDistance(m: number | null): string {
-  if (m === null || !Number.isFinite(m) || m <= 0) return "—";
-  return m >= 1000 ? `${(m / 1000).toFixed(2)} km` : `${Math.round(m)} m`;
 }
 
 /** Signed percent with an explicit + for gains/slowdowns. */

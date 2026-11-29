@@ -1,23 +1,7 @@
 /** Local-only performance analysis domain. Persisted in IndexedDB; never sent to the server. */
 
-export type SpeedDiscipline = "sprint" | "rounds" | "distance";
-
-export type IntervalEntry = {
-  distance_m: number | null;
-  time_sec: number;
-  rest_sec: number | null;
-};
-
-export type SpeedSession = {
-  id: string;
-  date: string;
-  title: string;
-  discipline: SpeedDiscipline;
-  notes: string;
-  intervals: IntervalEntry[];
-  created_at: string;
-  updated_at: string;
-};
+import type { Rating } from "@/lib/types";
+import type { EnduranceMetrics } from "./endurance";
 
 export type FpsSource = "detected" | "manual" | "default";
 
@@ -49,6 +33,29 @@ export type SpeedAnalysis = {
   /** True when the video file itself is kept in IndexedDB on this device. */
   video_stored: boolean;
   rounds: ReactionRound[];
+  created_at: string;
+  updated_at: string;
+};
+
+export type EnduranceWindow = { start_sec: number; end_sec: number };
+
+export type EnduranceAnalysis = {
+  id: string;
+  title: string;
+  date: string;
+  event_name: string;
+  left_puller: string;
+  right_puller: string;
+  fps: number;
+  duration_sec: number | null;
+  video_name: string | null;
+  video_url: string | null;
+  video_stored: boolean;
+  /** Clip the motion analysis covers; null until the user sets it. */
+  window: EnduranceWindow | null;
+  metrics: EnduranceMetrics | null;
+  /** Endurance rubric attribute id → rating. */
+  ratings: Record<string, Rating>;
   created_at: string;
   updated_at: string;
 };

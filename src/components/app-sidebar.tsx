@@ -2,16 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Dumbbell, Gauge, LayoutGrid, ListChecks, Timer, TrendingUp } from "lucide-react";
+import { Activity, Dumbbell, Gauge, LayoutGrid, ListChecks, Timer, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/dashboard", label: "Matches", icon: LayoutGrid },
   { href: "/vault", label: "Vault", icon: Dumbbell },
   { href: "/analysis", label: "Analysis", icon: TrendingUp },
+  { href: "/analysis/endurance", label: "Endurance", icon: Activity },
   { href: "/analysis/speed-analysis", label: "Speed analysis", icon: Timer },
   { href: "/analysis/engine", label: "Technicality", icon: Gauge },
   { href: "/settings/rubric", label: "Rubric", icon: ListChecks },
+  { href: "/settings/endurance-rubric", label: "Endurance rubric", icon: ListChecks },
 ];
 
 export function AppSidebar() {

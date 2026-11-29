@@ -6,7 +6,7 @@ import { Activity, Calculator, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
-  { href: "/analysis/speed", label: "Speed & endurance", icon: Activity },
+  { href: "/analysis/endurance", label: "Endurance", icon: Activity },
   { href: "/analysis/speed-analysis", label: "Speed analysis", icon: Timer },
   { href: "/analysis/engine", label: "Technicality engine", icon: Calculator },
 ];
