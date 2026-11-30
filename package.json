@@ -15,6 +15,7 @@
     "@ffprobe-installer/ffprobe": "^2.1.2",
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
+    "@mediapipe/tasks-vision": "^1.2.3",
     "@resvg/resvg-js": "^2.6.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.117.3",

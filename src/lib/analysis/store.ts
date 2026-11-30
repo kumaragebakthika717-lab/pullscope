@@ -2,14 +2,16 @@
 
 import { DEFAULT_ENDURANCE_ATTRIBUTES, type EnduranceAttribute } from "./endurance";
 import type { EnduranceAnalysis, SpeedAnalysis } from "./types";
+import type { TrackerSession } from "../tracker/types";
 
 const DB_NAME = "pullscope-analysis";
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const LEGACY_SPEED = "speed_sessions";
 const SPEED_ANALYSES = "speed_analyses";
 const VIDEOS = "videos";
 const ENDURANCE = "endurance_analyses";
 const ENDURANCE_RUBRIC = "endurance_rubric";
+const TRACKER = "tracker_sessions";
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -27,6 +29,7 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(VIDEOS)) db.createObjectStore(VIDEOS);
       if (!db.objectStoreNames.contains(ENDURANCE)) db.createObjectStore(ENDURANCE, { keyPath: "id" });
       if (!db.objectStoreNames.contains(ENDURANCE_RUBRIC)) db.createObjectStore(ENDURANCE_RUBRIC, { keyPath: "id" });
+      if (!db.objectStoreNames.contains(TRACKER)) db.createObjectStore(TRACKER, { keyPath: "id" });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error("Could not open local storage."));
@@ -137,6 +140,33 @@ export async function resetEnduranceRubric(): Promise<EnduranceAttribute[]> {
     for (const attribute of DEFAULT_ENDURANCE_ATTRIBUTES) store.put(attribute);
   });
   return [...DEFAULT_ENDURANCE_ATTRIBUTES];
+}
+
+/* --------------------------------- tracker --------------------------------- */
+
+export async function listTrackerSessions(): Promise<TrackerSession[]> {
+  const rows = await run<TrackerSession[]>(TRACKER, "readonly", (store) =>
+    store.getAll() as IDBRequest<TrackerSession[]>,
+  );
+  return rows.sort((a, b) => b.date.localeCompare(a.date) || b.updated_at.localeCompare(a.updated_at));
+}
+
+export async function getTrackerSession(id: string): Promise<TrackerSession | null> {
+  const row = await run<TrackerSession | undefined>(
+    TRACKER,
+    "readonly",
+    (store) => store.get(id) as IDBRequest<TrackerSession | undefined>,
+  );
+  return row ?? null;
+}
+
+export async function saveTrackerSession(session: TrackerSession): Promise<void> {
+  await run(TRACKER, "readwrite", (store) => store.put(session));
+}
+
+export async function deleteTrackerSession(id: string): Promise<void> {
+  await run(TRACKER, "readwrite", (store) => store.delete(id));
+  await deleteVideo(id).catch(() => undefined);
 }
 
 /* ---------------------------------- videos --------------------------------- */

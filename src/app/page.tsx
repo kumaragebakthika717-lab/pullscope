@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Activity, ArrowRight, Check, Dumbbell, Gauge, Share2, Swords, Timer, type LucideIcon } from "lucide-react";
+import { Activity, ArrowRight, Check, Crosshair, Dumbbell, Gauge, Share2, Swords, Timer, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { ReportCardView } from "@/components/report-card-view";
@@ -51,6 +51,17 @@ const MODULES: Module[] = [
     points: ["Program engine with deload calendar", "Chat context sync and session history", "Export-ready session digests"],
   },
   {
+    icon: Crosshair,
+    title: "Tracker Lab",
+    isNew: true,
+    body: "On-device pose and hand tracking over a round. A skeleton replays the pull and measures how far the arm angle moves after the go.",
+    points: [
+      "Skeleton overlay for both pullers",
+      "Automatic riser, pronation and wrist-flexion change",
+      "Back-pressure and press resultant shift",
+    ],
+  },
+  {
     icon: Share2,
     title: "Report card exports",
     isNew: true,
@@ -93,7 +104,7 @@ export default function Home() {
             One workspace for arm-wrestling analysis: timestamped technique scoring with{" "}
             <Dot color={RATING_COLORS.green} /> good, <Dot color={RATING_COLORS.red} /> bad and{" "}
             <Dot color={RATING_COLORS.black} /> neutral calls, reaction-time speed analysis, a research-seeded
-            endurance rubric, a Technicality Index engine and a daily Strength Vault.
+            endurance rubric, on-device pose tracking, a Technicality Index engine and a daily Strength Vault.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button size="lg" asChild>
@@ -114,7 +125,7 @@ export default function Home() {
           <div className="mb-8 flex flex-wrap items-end justify-between gap-3">
             <div>
               <p className="text-xs font-semibold tracking-[0.25em] text-brand uppercase">Everything included</p>
-              <h2 className="mt-2 font-display text-3xl font-bold uppercase sm:text-4xl">Six modules, one login</h2>
+              <h2 className="mt-2 font-display text-3xl font-bold uppercase sm:text-4xl">Seven modules, one login</h2>
             </div>
             <p className="max-w-md text-sm text-muted-foreground">
               Video-based analysis stays on your device. Nothing is uploaded and no AI service is called.
@@ -145,6 +156,58 @@ export default function Home() {
                 </ul>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section id="tracker-lab" className="scroll-mt-8 border-t bg-panel/40 px-4 py-16 sm:px-8">
+          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
+            <div className="rounded-xl border bg-background/60 p-5">
+              <p className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">
+                What the lab reports
+              </p>
+              <ul className="mt-4 space-y-3">
+                {[
+                  ["Arm angle", "Elbow flexion from the first 0.6 s after the go to the end of the round."],
+                  ["Riser", "Hand-axis angle off the forearm toward the index knuckle."],
+                  ["Pronation", "Palm-width ratio from the tracked hand landmarks."],
+                  ["Wrist flexion", "Hand angle off the forearm toward the middle knuckle."],
+                  ["Back + IR", "Direction of the equal-weight back-pressure and internal-rotation resultant."],
+                  ["Press + IR", "Direction of the front-pressure and internal-rotation resultant."],
+                ].map(([label, detail]) => (
+                  <li key={label} className="flex items-start justify-between gap-4 border-b pb-3 last:border-b-0 last:pb-0">
+                    <div>
+                      <p className="text-sm font-semibold">{label}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground">{detail}</p>
+                    </div>
+                    <span className="mt-1 size-2 shrink-0 rounded-full bg-brand" />
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="text-xs font-semibold tracking-[0.25em] text-brand uppercase">New · Tracker Lab</p>
+              <h2 className="mt-2 font-display text-3xl font-bold uppercase sm:text-4xl">
+                Watch the movement, not just the pin
+              </h2>
+              <p className="mt-3 max-w-xl text-sm text-muted-foreground">
+                Pose and hand models run inside this browser on about three frames per second. The skeleton replays the
+                pull over the video, and the deltas are computed from the tracked joints — no upload and no paid API.
+              </p>
+              <ul className="mt-5 space-y-2 text-sm">
+                {[
+                  "Mark the round start and end; every delta is measured against the start.",
+                  "Skeleton overlay for both pullers, colour-coded, with hand landmarks when visible.",
+                  "Riser, pronation and wrist-flexion changes fill in automatically.",
+                  "Back-pressure and front-pressure resultants are drawn as direction arrows, start vs end.",
+                  "Honest limits: video gives kinematics, not newtons — force still needs a dynamometer.",
+                ].map((line) => (
+                  <li key={line} className="flex items-start gap-2 text-muted-foreground">
+                    <Check className="mt-0.5 size-4 shrink-0 text-brand" />
+                    {line}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -222,8 +285,8 @@ export default function Home() {
         <section className="mx-auto max-w-3xl px-4 py-20 text-center">
           <h2 className="font-display text-4xl font-extrabold uppercase">Analyse the whole match, not just the pin</h2>
           <p className="mt-3 text-muted-foreground">
-            Technique, reaction time, endurance, a Technicality Index and your training plan — with the technique rubric
-            ready to rename, reorder or extend.
+            Technique, reaction time, endurance, on-device pose tracking, a Technicality Index and your training plan —
+            with the technique rubric ready to rename, reorder or extend.
           </p>
           <Button size="lg" className="mt-6" asChild>
             <Link href="/login?mode=signup">

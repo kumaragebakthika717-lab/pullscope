@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, Dumbbell, Gauge, LayoutGrid, ListChecks, Timer, TrendingUp } from "lucide-react";
+import { Activity, Crosshair, Dumbbell, Gauge, LayoutGrid, ListChecks, Timer, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -12,6 +12,7 @@ const NAV = [
   { href: "/analysis/endurance", label: "Endurance", icon: Activity },
   { href: "/analysis/speed-analysis", label: "Speed analysis", icon: Timer },
   { href: "/analysis/engine", label: "Technicality", icon: Gauge },
+  { href: "/tracker-lab", label: "Tracker Lab", icon: Crosshair },
   { href: "/settings/rubric", label: "Rubric", icon: ListChecks },
   { href: "/settings/endurance-rubric", label: "Endurance rubric", icon: ListChecks },
 ];
